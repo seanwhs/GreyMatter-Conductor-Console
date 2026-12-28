@@ -2,6 +2,7 @@ import { SignOutButton } from "@clerk/nextjs";
 import { isClerkConfigured, requireActor } from "@/lib/auth";
 import Link from "next/link";
 import { devSignOutAction } from "@/app/actions/session";
+import { PageHelp } from "@/components/page-help";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -83,7 +84,10 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
             </Link>
           ))}
         </nav>
-        <main className="min-w-0 flex-1 px-4 py-5 md:px-6">{children}</main>
+        <main className="min-w-0 flex-1 px-4 py-5 md:px-6">
+          <PageHelp />
+          {children}
+        </main>
       </div>
     </div>
   );
