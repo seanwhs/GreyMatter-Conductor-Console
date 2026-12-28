@@ -1,4 +1,5 @@
-import { requireActor } from "@/lib/auth";
+import { SignOutButton } from "@clerk/nextjs";
+import { isClerkConfigured, requireActor } from "@/lib/auth";
 import Link from "next/link";
 import { devSignOutAction } from "@/app/actions/session";
 import { Button } from "@/components/ui/button";
@@ -44,11 +45,21 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
           <p className="font-medium text-[var(--color-foreground)]">{actor.displayName}</p>
           <p>{actor.email}</p>
           <p className="mt-1 uppercase tracking-wide">{actor.role} · {actor.tenantName}</p>
-          <form action={devSignOutAction} className="mt-2">
-            <Button type="submit" variant="outline" size="sm" className="w-full">
-              Sign out
-            </Button>
-          </form>
+          {isClerkConfigured() ? (
+            <div className="mt-2">
+              <SignOutButton>
+                <Button type="button" variant="outline" size="sm" className="w-full">
+                  Sign out
+                </Button>
+              </SignOutButton>
+            </div>
+          ) : (
+            <form action={devSignOutAction} className="mt-2">
+              <Button type="submit" variant="outline" size="sm" className="w-full">
+                Sign out
+              </Button>
+            </form>
+          )}
         </div>
       </aside>
 

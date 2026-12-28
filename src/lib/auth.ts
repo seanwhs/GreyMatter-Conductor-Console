@@ -91,15 +91,11 @@ async function loadMemberById(id: string): Promise<Actor | null> {
  * unauthenticated (callers decide whether to redirect).
  */
 export async function getActor(): Promise<Actor | null> {
+  // With Clerk configured, the Clerk session is the only accepted identity.
   if (isClerkConfigured()) {
-    try {
-      const { auth } = await import("@clerk/nextjs/server");
-      const { userId } = await auth();
-      if (userId) return loadMemberByExternalId(userId);
-      return null;
-    } catch {
-      // Clerk misconfigured — fall through to dev identity rather than crash.
-    }
+    const { auth } = await import("@clerk/nextjs/server");
+    const { userId } = await auth();
+    return userId ? loadMemberByExternalId(userId) : null;
   }
   const cookieStore = await cookies();
   const memberId = cookieStore.get(DEV_SESSION_COOKIE)?.value;
@@ -112,14 +108,11 @@ export async function getActor(): Promise<Actor | null> {
  * (`x-dev-member-id`) so tests and scripts can act as a member.
  */
 export async function getApiActor(req: Request): Promise<Actor | null> {
+  // Never fall back to the dev header when Clerk is configured.
   if (isClerkConfigured()) {
-    try {
-      const { auth } = await import("@clerk/nextjs/server");
-      const { userId } = await auth();
-      if (userId) return loadMemberByExternalId(userId);
-    } catch {
-      // fall through
-    }
+    const { auth } = await import("@clerk/nextjs/server");
+    const { userId } = await auth();
+    return userId ? loadMemberByExternalId(userId) : null;
   }
   const memberId = req.headers.get("x-dev-member-id");
   if (memberId) return loadMemberById(memberId);
